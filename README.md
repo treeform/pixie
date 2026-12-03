@@ -125,6 +125,8 @@ To learn how to use Pixie for realtime graphics with GPU, check out [Boxy](https
 
 `git clone https://github.com/treeform/pixie` to run examples.
 
+Run `nim r tools/gen_readme.nim` to refresh the README snippets. To refresh a documentation image, run its example explicitly, such as `nim r --path:src examples/heart.nim`. Review the visual changes before committing a new PNG.
+
 ### Text
 nim c -r [examples/text.nim](examples/text.nim)
 ```nim

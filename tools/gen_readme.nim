@@ -1,4 +1,4 @@
-import os, osproc, strutils
+import os, strutils
 
 proc cutBetween(str, a, b: string): string =
   let
@@ -26,7 +26,6 @@ var exampleFiles = [
 ]
 
 for path in exampleFiles:
-  discard execCmd("nim c -r " & path)
   let code = readFile(path)
   let innerCode = code.cutBetween("image.fill(rgba(255, 255, 255, 255))", "image.writeFile")
   if innerCode != "":
@@ -44,9 +43,13 @@ var readme = readFile("README.md")
 
 let at = readme.find("## Examples")
 if at != -1:
-  readme = readme[0 .. at]
-readme.add("# Examples\n\n")
+  readme.setLen(at)
+readme.add("## Examples\n\n")
 readme.add("`git clone https://github.com/treeform/pixie` to run examples.\n\n")
+readme.add("Run `nim r tools/gen_readme.nim` to refresh the README snippets. " &
+  "To refresh a documentation image, run its example explicitly, such as " &
+  "`nim r --path:src examples/heart.nim`. Review the visual changes before " &
+  "committing a new PNG.\n\n")
 readme.add(md.join("\n"))
 
 writeFile("README.md", readme)
