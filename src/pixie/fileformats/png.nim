@@ -311,6 +311,13 @@ proc writePixels(
     rowBytes = scanlineBytes(passWidth, header)
     specialGray = if transparency.len == 2: transparency[1].int else: -1
 
+  if header.colorType == 6 and stepX == 1:
+    # RGBA8 bytes already match ColorRGBA, including the final Adam7 pass.
+    for passY in 0 ..< passHeight:
+      let dst = startX + (startY + passY * stepY) * header.width
+      copyMem(image[dst].addr, unfiltered[passY * rowBytes].unsafeAddr, rowBytes)
+    return
+
   var specialRgb: ColorRGBA
   if transparency.len == 6:
     specialRgb = rgba(
