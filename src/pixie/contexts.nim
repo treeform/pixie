@@ -392,12 +392,12 @@ proc clip*(
     let maskPaint = newPaint(SolidPaint)
     maskPaint.color = color(1, 1, 1, 1)
     maskPaint.blendMode = OverwriteBlend
-    ctx.mask.fillPath(path, maskPaint, windingRule = windingRule)
+    ctx.mask.fillPath(path, maskPaint, ctx.mat, windingRule)
   else:
     let maskPaint = newPaint(SolidPaint)
     maskPaint.color = color(1, 1, 1, 1)
     maskPaint.blendMode = MaskBlend
-    ctx.mask.fillPath(path, maskPaint, windingRule = windingRule)
+    ctx.mask.fillPath(path, maskPaint, ctx.mat, windingRule)
 
 proc clip*(
   ctx: Context, windingRule = NonZero

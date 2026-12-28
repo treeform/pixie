@@ -710,3 +710,45 @@ block:
 
   # a clip region on the canvas is unaffected
   doAssert paintedUnderClip(rect(10, 10, 30, 30)) == 900
+
+block:
+  # clip() applies the current transform, like fill and stroke do.
+  proc paintedUnderTransformedClip(secondClip: bool): (int, bool, bool) =
+    let ctx = newContext(100, 100)
+    ctx.translate(50, 50)
+    if secondClip:
+      # mask == nil takes the OverwriteBlend path; a second clip takes the
+      # MaskBlend path.
+      let first = newPath()
+      first.rect(-50, -50, 100, 100)
+      ctx.clip(first)
+    let path = newPath()
+    path.rect(-20, -20, 40, 40)
+    ctx.clip(path)
+    ctx.fillStyle = rgba(255, 0, 0, 255)
+    ctx.fillRect(-50, -50, 100, 100)
+    for px in ctx.image.data:
+      if px.a != 0:
+        inc result[0]
+    result[1] = ctx.image[50, 50].a != 0
+    result[2] = ctx.image[10, 10].a != 0
+
+  doAssert paintedUnderTransformedClip(false) == (1600, true, false)
+  doAssert paintedUnderTransformedClip(true) == (1600, true, false)
+
+block:
+  # clip() with no argument uses the current path under the current transform.
+  let ctx = newContext(100, 100)
+  ctx.translate(50, 50)
+  ctx.scale(2, 2)
+  ctx.rect(-10, -10, 20, 20)
+  ctx.clip()
+  ctx.fillStyle = rgba(255, 0, 0, 255)
+  ctx.fillRect(-25, -25, 50, 50)
+  var painted: int
+  for px in ctx.image.data:
+    if px.a != 0:
+      inc painted
+  doAssert painted == 1600
+  doAssert ctx.image[50, 50].a != 0
+  doAssert ctx.image[25, 25].a == 0
