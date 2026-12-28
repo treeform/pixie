@@ -88,6 +88,37 @@ proc decodePalette(data: pointer, len: int): seq[ColorRGB] =
 
   copyMem(result[0].addr, data, len)
 
+when allowSimd and defined(amd64):
+  proc unfilterPaeth4(
+    src, above, dst: ptr UncheckedArray[uint8], rowBytes: int
+  ) =
+    ## Four independent byte channels per pixel, including 16-bit gray-alpha.
+    ## Work in signed 16-bit lanes so predictor distances cannot wrap.
+    let zero = mm_setzero_si128()
+    var left, upLeft = zero
+    var x = 0
+    while x < rowBytes:
+      let
+        up = mm_unpacklo_epi8(mm_cvtsi32_si128(above.readUint32(x)), zero)
+        a = mm_sub_epi16(left, upLeft)
+        b = mm_sub_epi16(up, upLeft)
+        c = mm_add_epi16(a, b)
+        pa = mm_max_epi16(a, mm_sub_epi16(zero, a))
+        pb = mm_max_epi16(b, mm_sub_epi16(zero, b))
+        pc = mm_max_epi16(c, mm_sub_epi16(zero, c))
+        chooseUp = mm_cmpeq_epi16(pa, mm_min_epi16(pa, mm_min_epi16(pb, pc)))
+        chooseLeft = mm_cmpeq_epi16(pb, mm_min_epi16(pb, pc))
+        other = mm_or_si128(mm_and_si128(chooseLeft, left),
+          mm_andnot_si128(chooseLeft, upLeft))
+        predictor = mm_or_si128(mm_and_si128(chooseUp, up),
+          mm_andnot_si128(chooseUp, other))
+        value = mm_add_epi8(mm_cvtsi32_si128(src.readUint32(x)),
+          mm_packus_epi16(predictor, zero))
+      cast[ptr int32](dst[x].addr)[] = mm_cvtsi128_si32(value)
+      left = mm_unpacklo_epi8(value, zero)
+      upLeft = up
+      x += 4
+
 proc unfilter(
   uncompressed: pointer, len, height, rowBytes, bpp: int
 ): seq[uint8] =
@@ -168,6 +199,15 @@ proc unfilter(
       let
         uncompressedStartIdx = uncompressedIdx(1, y)
         unfilteredStartIx = unfiteredIdx(0, y)
+      when allowSimd and defined(amd64):
+        if bpp == 4 and y > 0:
+          unfilterPaeth4(
+            cast[ptr UncheckedArray[uint8]](uncompressed[uncompressedStartIdx].addr),
+            cast[ptr UncheckedArray[uint8]](result[unfilteredStartIx - rowBytes].addr),
+            cast[ptr UncheckedArray[uint8]](result[unfilteredStartIx].addr),
+            rowBytes
+          )
+          continue
       for x in 0 ..< rowBytes:
         var
           value = uncompressed[uncompressedStartIdx + x]
