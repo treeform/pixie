@@ -3,15 +3,15 @@ nim	pngSignature	pixie/fileformats/png.html#pngSignature	let pngSignature		7
 nim	ColorRGBA16	pixie/fileformats/png.html#ColorRGBA16	object ColorRGBA16		17
 nim	Png	pixie/fileformats/png.html#Png	type Png		20
 nim	rgba16	pixie/fileformats/png.html#rgba16,uint16,uint16,uint16,uint16	proc rgba16(r, g, b, a: uint16): ColorRGBA16		288
-nim	newImage	pixie/fileformats/png.html#newImage,Png	proc newImage(png: Png): Image		680
-nim	convertToImage	pixie/fileformats/png.html#convertToImage,Png	proc convertToImage(png: Png): Image		690
-nim	decodePngDimensions	pixie/fileformats/png.html#decodePngDimensions,pointer,int	proc decodePngDimensions(data: pointer; len: int): ImageDimensions		709
-nim	decodePngDimensions	pixie/fileformats/png.html#decodePngDimensions,string	proc decodePngDimensions(data: string): ImageDimensions		731
-nim	decodePng	pixie/fileformats/png.html#decodePng,pointer,int	proc decodePng(data: pointer; len: int): Png		737
-nim	decodePng	pixie/fileformats/png.html#decodePng,string	proc decodePng(data: string): Png		853
-nim	encodePng	pixie/fileformats/png.html#encodePng,int,int,int,pointer,int	proc encodePng(width, height, channels: int; data: pointer; len: int): string		857
-nim	encodePng	pixie/fileformats/png.html#encodePng,Png	proc encodePng(png: Png): string		973
-nim	encodePng	pixie/fileformats/png.html#encodePng,Image	proc encodePng(image: Image): string		984
-nimgrp	decodepngdimensions	pixie/fileformats/png.html#decodePngDimensions-procs-all	proc		709
-nimgrp	encodepng	pixie/fileformats/png.html#encodePng-procs-all	proc		857
-nimgrp	decodepng	pixie/fileformats/png.html#decodePng-procs-all	proc		737
+nim	newImage	pixie/fileformats/png.html#newImage,Png	proc newImage(png: Png): Image		687
+nim	convertToImage	pixie/fileformats/png.html#convertToImage,Png	proc convertToImage(png: Png): Image		697
+nim	decodePngDimensions	pixie/fileformats/png.html#decodePngDimensions,pointer,int	proc decodePngDimensions(data: pointer; len: int): ImageDimensions		716
+nim	decodePngDimensions	pixie/fileformats/png.html#decodePngDimensions,string	proc decodePngDimensions(data: string): ImageDimensions		738
+nim	decodePng	pixie/fileformats/png.html#decodePng,pointer,int	proc decodePng(data: pointer; len: int): Png		744
+nim	decodePng	pixie/fileformats/png.html#decodePng,string	proc decodePng(data: string): Png		860
+nim	encodePng	pixie/fileformats/png.html#encodePng,int,int,int,pointer,int	proc encodePng(width, height, channels: int; data: pointer; len: int): string		864
+nim	encodePng	pixie/fileformats/png.html#encodePng,Png	proc encodePng(png: Png): string		980
+nim	encodePng	pixie/fileformats/png.html#encodePng,Image	proc encodePng(image: Image): string		991
+nimgrp	decodepngdimensions	pixie/fileformats/png.html#decodePngDimensions-procs-all	proc		716
+nimgrp	encodepng	pixie/fileformats/png.html#encodePng-procs-all	proc		864
+nimgrp	decodepng	pixie/fileformats/png.html#decodePng-procs-all	proc		744
